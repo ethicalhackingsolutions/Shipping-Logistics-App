@@ -7,6 +7,7 @@ import Login from "@/pages/login";
 import AdminDashboard from "@/pages/admin-dashboard";
 import DriverDashboard from "@/pages/driver-dashboard";
 import ClientPortal from "@/pages/client-portal";
+import MonitoringDashboard from "@/pages/monitoring-dashboard";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/driver" component={DriverDashboard} />
       <Route path="/client-portal" component={ClientPortal} />
+      <Route path="/monitor" component={MonitoringDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
