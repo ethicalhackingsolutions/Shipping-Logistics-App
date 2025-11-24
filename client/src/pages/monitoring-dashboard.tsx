@@ -42,12 +42,32 @@ export default function MonitoringDashboard() {
   const [packages, setPackages] = useState<Pkg[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [activity, setActivity] = useState<ActivityItem[]>([]);
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
   useEffect(() => {
+    const user = localStorage.getItem("user");
+    if (!user) {
+      setLocation("/");
+      return;
+    }
+    try {
+      const userData = JSON.parse(user);
+      if (userData.role !== "admin") {
+        setLocation("/");
+        return;
+      }
+      setIsAuthorized(true);
+    } catch (error) {
+      setLocation("/");
+    }
+  }, [setLocation]);
+
+  useEffect(() => {
+    if (!isAuthorized) return;
     loadData();
     const interval = setInterval(loadData, 5000); // Refresh every 5 seconds
     return () => clearInterval(interval);
-  }, []);
+  }, [isAuthorized]);
 
   const loadData = async () => {
     try {
@@ -146,6 +166,14 @@ export default function MonitoringDashboard() {
     localStorage.removeItem("user");
     setLocation("/");
   };
+
+  if (!isAuthorized) {
+    return (
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <p className="text-white text-lg">Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">

@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Package, Truck } from "lucide-react";
+import { Package } from "lucide-react";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -105,26 +105,15 @@ export default function Login() {
               <p className="text-xs text-gray-600">Admin: ansobasw / bearseatbeets1!</p>
             </div>
 
-            <div className="flex gap-3 mt-6">
-              <Button
-                onClick={() => setIsClientPortal(true)}
-                variant="outline"
-                className="flex-1"
-                data-testid="button-client-portal"
-              >
-                <Package className="w-4 h-4 mr-2" />
-                Track Package
-              </Button>
-              <Button
-                onClick={() => setLocation("/monitor")}
-                variant="outline"
-                className="flex-1"
-                data-testid="button-monitor"
-              >
-                <Truck className="w-4 h-4 mr-2" />
-                Monitor
-              </Button>
-            </div>
+            <Button
+              onClick={() => setIsClientPortal(true)}
+              variant="outline"
+              className="w-full mt-6"
+              data-testid="button-client-portal"
+            >
+              <Package className="w-4 h-4 mr-2" />
+              Track Package (Client Portal)
+            </Button>
           </>
         ) : (
           <>

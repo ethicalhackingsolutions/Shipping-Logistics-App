@@ -41,6 +41,23 @@ interface Transfer {
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+
+  // Check admin authorization on mount
+  useEffect(() => {
+    const user = localStorage.getItem("user");
+    if (!user) {
+      setLocation("/");
+      return;
+    }
+    try {
+      const userData = JSON.parse(user);
+      if (userData.role !== "admin") {
+        setLocation("/");
+      }
+    } catch (error) {
+      setLocation("/");
+    }
+  }, [setLocation]);
   const [centers, setCenters] = useState<Center[]>([]);
   const [packages, setPackages] = useState<Pkg[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -166,6 +183,10 @@ export default function AdminDashboard() {
     setLocation("/");
   };
 
+  const goToMonitoring = () => {
+    setLocation("/monitor");
+  };
+
   const createTransfer = async () => {
     if (!newTransfer.packageId || !newTransfer.toCenterId) {
       toast({ title: "Error", description: "Please select a package and destination center", variant: "destructive" });
@@ -226,12 +247,18 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center gap-4">
           <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-          <Button variant="ghost" onClick={handleLogout} data-testid="button-logout">
-            <LogOut className="w-4 h-4 mr-2" />
-            Logout
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={goToMonitoring} data-testid="button-go-monitoring">
+              <Send className="w-4 h-4 mr-2" />
+              Monitoring
+            </Button>
+            <Button variant="ghost" onClick={handleLogout} data-testid="button-logout">
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
         </div>
       </nav>
 
