@@ -58,6 +58,7 @@ export const insertCenterSchema = createInsertSchema(distributionCenters).omit({
 export const insertPackageSchema = createInsertSchema(packages).omit({
   id: true,
   createdAt: true,
+  packageCode: true,
 }).extend({
   centerId: z.string(),
   destination: z.string(),
@@ -66,6 +67,8 @@ export const insertPackageSchema = createInsertSchema(packages).omit({
   weight: z.union([z.string(), z.number()]).transform((val) => String(val)),
   status: z.string().default("pending"),
   assignedDriverId: z.string().optional().nullable(),
+  deliveryPhoto: z.string().optional().nullable(),
+  deliveryConfirmed: z.date().optional().nullable(),
 });
 
 export const insertOrderSchema = createInsertSchema(orders).omit({

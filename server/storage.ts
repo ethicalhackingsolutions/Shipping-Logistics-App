@@ -110,9 +110,10 @@ export class MemStorage implements IStorage {
 
   async createPackage(pkg: InsertPackage & { packageCode: string }): Promise<Package> {
     const id = randomUUID();
-    const newPackage: Package = {
+    const newPackage: any = {
       ...pkg,
       id,
+      packageCode: pkg.packageCode,
       status: pkg.status || "pending",
       assignedDriverId: pkg.assignedDriverId || null,
       deliveryPhoto: pkg.deliveryPhoto || null,
