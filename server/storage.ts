@@ -46,7 +46,7 @@ export class MemStorage implements IStorage {
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
+    const user: User = { ...insertUser, id, role: "driver" };
     this.users.set(id, user);
     return user;
   }
@@ -101,6 +101,8 @@ export class MemStorage implements IStorage {
     const newPackage: Package = {
       ...pkg,
       id,
+      status: pkg.status || "pending",
+      assignedDriverId: pkg.assignedDriverId || null,
       createdAt: new Date(),
     };
     this.packages.set(id, newPackage);
@@ -137,6 +139,7 @@ export class MemStorage implements IStorage {
     const newOrder: Order = {
       ...order,
       id,
+      status: order.status || "pending",
       createdAt: new Date(),
     };
     this.orders.set(id, newOrder);
