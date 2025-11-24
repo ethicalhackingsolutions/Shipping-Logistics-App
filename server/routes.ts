@@ -151,6 +151,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ success });
   });
 
+  // Delivery Confirmation
+  app.post("/api/packages/:id/confirm-delivery", async (req, res) => {
+    try {
+      const { photoData } = req.body;
+      if (!photoData) {
+        return res.status(400).json({ success: false, message: "Photo required" });
+      }
+      const pkg = await storage.confirmDelivery(req.params.id, photoData);
+      if (!pkg) return res.status(404).json({ success: false });
+      res.json({ success: true, data: pkg });
+    } catch (error) {
+      res.status(400).json({ success: false, message: "Failed to confirm delivery" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

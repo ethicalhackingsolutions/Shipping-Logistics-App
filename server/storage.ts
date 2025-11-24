@@ -18,6 +18,7 @@ export interface IStorage {
   createPackage(pkg: InsertPackage): Promise<Package>;
   updatePackage(id: string, pkg: Partial<InsertPackage>): Promise<Package | undefined>;
   assignPackageToDriver(packageId: string, driverId: string): Promise<Package | undefined>;
+  confirmDelivery(packageId: string, photoData: string): Promise<Package | undefined>;
   getOrders(): Promise<Order[]>;
   getOrder(id: string): Promise<Order | undefined>;
   createOrder(order: InsertOrder): Promise<Order>;
@@ -132,6 +133,16 @@ export class MemStorage implements IStorage {
     if (!pkg) return undefined;
     pkg.assignedDriverId = driverId;
     pkg.status = "in_transit";
+    this.packages.set(packageId, pkg);
+    return pkg;
+  }
+
+  async confirmDelivery(packageId: string, photoData: string): Promise<Package | undefined> {
+    const pkg = this.packages.get(packageId);
+    if (!pkg) return undefined;
+    pkg.status = "delivered";
+    pkg.deliveryPhoto = photoData;
+    pkg.deliveryConfirmed = new Date();
     this.packages.set(packageId, pkg);
     return pkg;
   }

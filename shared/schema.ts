@@ -28,6 +28,8 @@ export const packages = pgTable("packages", {
   weight: numeric("weight").notNull(),
   status: text("status").notNull().default("pending"), // pending, in_transit, delivered
   assignedDriverId: varchar("assigned_driver_id"),
+  deliveryPhoto: text("delivery_photo"), // Base64 encoded photo
+  deliveryConfirmed: timestamp("delivery_confirmed"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
