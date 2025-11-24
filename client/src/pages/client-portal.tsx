@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Package, Check, Clock, Truck } from "lucide-react";
+import { ArrowLeft, Package, Check, Clock, Truck, AlertCircle } from "lucide-react";
 
 interface PackageData {
+  id: string;
   packageCode: string;
   destination: string;
   weight: string;
@@ -15,11 +16,20 @@ interface PackageData {
   deliveryConfirmed: string | null;
 }
 
+interface Transfer {
+  id: string;
+  packageId: string;
+  fromCenterId: string;
+  toCenterId: string;
+  status: string;
+}
+
 export default function ClientPortal() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [packageCode, setPackageCode] = useState("");
   const [packageData, setPackageData] = useState<PackageData | null>(null);
+  const [transfer, setTransfer] = useState<Transfer | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -36,9 +46,18 @@ export default function ClientPortal() {
 
       if (data.success) {
         setPackageData(data.data);
+        
+        // Check for active transfers
+        const transfersRes = await fetch("/api/transfers");
+        const transfersData = await transfersRes.json();
+        const activeTransfer = transfersData.data?.find(
+          (t: Transfer) => t.packageId === data.data.id && (t.status === "pending" || t.status === "in_transit")
+        );
+        setTransfer(activeTransfer || null);
       } else {
         toast({ title: "Not Found", description: "Package code not found", variant: "destructive" });
         setPackageData(null);
+        setTransfer(null);
       }
     } catch (error) {
       toast({ title: "Error", description: "Failed to retrieve package", variant: "destructive" });
@@ -181,7 +200,21 @@ export default function ClientPortal() {
               </Card>
             )}
 
-            {packageData.status === "pending" && (
+            {transfer && (
+              <Card className="p-4 bg-purple-50 border border-purple-200">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-purple-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-medium text-purple-900 mb-1">Transfer in Progress</p>
+                    <p className="text-sm text-purple-800">
+                      Your package is being transferred to another distribution center. Transfer status: <span className="font-semibold">{transfer.status}</span>
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            )}
+
+            {packageData.status === "pending" && !transfer && (
               <Card className="p-4 bg-yellow-50 border border-yellow-200">
                 <p className="text-sm text-yellow-800">
                   Your package is pending pickup. It will be picked up soon by one of our drivers.
@@ -189,7 +222,7 @@ export default function ClientPortal() {
               </Card>
             )}
 
-            {packageData.status === "in_transit" && (
+            {packageData.status === "in_transit" && !transfer && (
               <Card className="p-4 bg-blue-50 border border-blue-200">
                 <p className="text-sm text-blue-800">
                   Your package is on its way! The driver will deliver it shortly.
