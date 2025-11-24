@@ -1,13 +1,110 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertUserSchema, insertCenterSchema, insertPackageSchema, insertOrderSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Authentication
+  app.post("/api/auth/login", async (req, res) => {
+    const { username, password } = req.body;
+    
+    // Hardcoded admin credentials
+    if (username === "ansobasw" && password === "bearseatbeets1!") {
+      const user = {
+        id: "admin-1",
+        username: "ansobasw",
+        role: "admin",
+      };
+      return res.json({ success: true, user });
+    }
+    
+    // Check database for driver users
+    const user = await storage.getUserByUsername(username);
+    if (user && password === user.password) {
+      return res.json({ success: true, user: { id: user.id, username: user.username, role: user.role } });
+    }
+    
+    res.status(401).json({ success: false, message: "Invalid credentials" });
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // Centers - Admin Only
+  app.get("/api/centers", async (req, res) => {
+    const centers = await storage.getCenters();
+    res.json({ success: true, data: centers });
+  });
+
+  app.post("/api/centers", async (req, res) => {
+    try {
+      const data = insertCenterSchema.parse(req.body);
+      const center = await storage.createCenter(data);
+      res.json({ success: true, data: center });
+    } catch (error) {
+      res.status(400).json({ success: false, message: "Invalid data" });
+    }
+  });
+
+  app.patch("/api/centers/:id", async (req, res) => {
+    try {
+      const updated = await storage.updateCenter(req.params.id, req.body);
+      if (!updated) return res.status(404).json({ success: false });
+      res.json({ success: true, data: updated });
+    } catch (error) {
+      res.status(400).json({ success: false });
+    }
+  });
+
+  app.delete("/api/centers/:id", async (req, res) => {
+    const success = await storage.deleteCenter(req.params.id);
+    res.json({ success });
+  });
+
+  // Packages
+  app.get("/api/packages", async (req, res) => {
+    const packages = await storage.getPackages();
+    res.json({ success: true, data: packages });
+  });
+
+  app.get("/api/centers/:centerId/packages", async (req, res) => {
+    const packages = await storage.getPackagesByCenter(req.params.centerId);
+    res.json({ success: true, data: packages });
+  });
+
+  app.post("/api/packages", async (req, res) => {
+    try {
+      const data = insertPackageSchema.parse(req.body);
+      const pkg = await storage.createPackage(data);
+      res.json({ success: true, data: pkg });
+    } catch (error) {
+      res.status(400).json({ success: false, message: "Invalid data" });
+    }
+  });
+
+  app.patch("/api/packages/:id/assign", async (req, res) => {
+    try {
+      const { driverId } = req.body;
+      const pkg = await storage.assignPackageToDriver(req.params.id, driverId);
+      if (!pkg) return res.status(404).json({ success: false });
+      res.json({ success: true, data: pkg });
+    } catch (error) {
+      res.status(400).json({ success: false });
+    }
+  });
+
+  // Orders
+  app.get("/api/orders", async (req, res) => {
+    const orders = await storage.getOrders();
+    res.json({ success: true, data: orders });
+  });
+
+  app.post("/api/orders", async (req, res) => {
+    try {
+      const data = insertOrderSchema.parse(req.body);
+      const order = await storage.createOrder(data);
+      res.json({ success: true, data: order });
+    } catch (error) {
+      res.status(400).json({ success: false, message: "Invalid data" });
+    }
+  });
 
   const httpServer = createServer(app);
 

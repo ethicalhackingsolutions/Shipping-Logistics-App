@@ -1,124 +1,193 @@
-# Apple Sign-Up Screen Design Guidelines
+# Shipping Logistics App Design Guidelines
 
 ## Design Approach
-**Reference-Based Approach**: Apple Human Interface Guidelines (HIG)
+**Design System Approach**: Apple HIG + Material Design Hybrid
 
-This is a focused, single-purpose authentication screen. Apple's sign-up interfaces prioritize clarity, minimalism, and effortless interaction. The design should feel native to Apple's ecosystem with clean typography, generous whitespace, and subtle depth.
+Utility-focused logistics application requiring efficiency and clarity. Combines Apple's typography refinement and minimalist aesthetic with Material Design's data display patterns and component structure. Two distinct interfaces share core design language but optimize for different use cases.
 
 ## Core Design Elements
 
 ### Typography
-- **Primary Font**: SF Pro Display (fallback: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto)
-- **Heading**: Large, bold weight (text-4xl to text-5xl, font-bold) - "Sign in to continue"
-- **Body Text**: Regular weight (text-base, font-normal) for labels and helper text
-- **Input Text**: Medium weight (text-base, font-medium) for user-entered content
-- **Link Text**: Medium weight (text-sm, font-medium) with subtle underline on hover
+- **Primary Font**: SF Pro Display via CDN (fallback: -apple-system, system-ui, "Segoe UI")
+- **Dashboard Headers**: text-3xl to text-4xl, font-bold
+- **Section Headers**: text-xl to text-2xl, font-semibold
+- **Card Titles**: text-lg, font-semibold
+- **Body/Data**: text-sm to text-base, font-normal
+- **Labels/Meta**: text-xs to text-sm, font-medium
+- **Numbers/Metrics**: text-2xl to text-3xl, font-bold (tabular-nums for alignment)
 
 ### Layout System
-**Spacing Primitives**: Use Tailwind units of 2, 4, 6, and 8 consistently
-- Container padding: p-6 or p-8
-- Input field spacing: space-y-6
-- Form sections: gap-4 or gap-6
-- Button margins: mt-8
+**Spacing Primitives**: Tailwind units of 2, 4, 6, and 8
+- Page padding: p-6 to p-8
+- Card padding: p-4 to p-6
+- Grid gaps: gap-4 to gap-6
+- Section spacing: space-y-6 to space-y-8
+- Component margins: mb-4, mt-6, mx-4
 
-**Centered Container**:
-- Max-width: max-w-md (448px)
-- Horizontal centering: mx-auto
-- Vertical centering: min-h-screen flex items-center justify-center
-- Background: Clean, minimal single-tone surface
+**Container Strategy**:
+- Full-width dashboard: w-full with max-w-7xl mx-auto
+- Sidebar: Fixed width 256px (w-64) on desktop, collapsible on mobile
+- Content area: flex-1 with responsive padding
+- Driver mobile: w-full, no max-width constraint
 
-### Component Library
+## Component Library
 
-**Apple Logo**:
-- Positioned at top-center
-- Size: 48px (w-12 h-12)
-- Margin-bottom: mb-8
+### Admin Dashboard Components
 
-**Form Container**:
-- Single-column layout
-- Rounded corners: rounded-2xl or rounded-3xl
-- Subtle shadow: shadow-sm
-- Inner padding: p-8 to p-12
-- Clean background separation from page
+**Top Navigation Bar**:
+- Height: h-16
+- Full-width with shadow-sm
+- Contains: Logo (left), search bar (center), profile/notifications (right)
+- Sticky positioning: sticky top-0 z-50
 
-**Input Fields**:
-- Height: h-12 to h-14 (48-56px)
+**Sidebar Navigation**:
+- Desktop: Fixed w-64, full height
+- Mobile: Slide-over drawer
+- Items: p-3, rounded-lg, hover state
+- Active state: Distinct background treatment
+- Icons: 20px (w-5 h-5) from Heroicons
+- Sections: Dashboard, Orders, Packages, Drivers, Analytics, Settings
+
+**Stats Cards Grid**:
+- Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6
+- Card: rounded-xl, p-6, shadow-sm
+- Content: Icon (top-left), metric number (large, bold), label (small), trend indicator
+- Height: min-h-[120px]
+
+**Data Table**:
+- Rounded container: rounded-xl, overflow-hidden
+- Header row: Sticky, medium weight text, subtle background
+- Data rows: hover state, border-b between rows
+- Row height: h-16 for scanability
+- Columns: Status badge, Order ID, Customer, Destination, Driver, Actions
+- Pagination: Bottom-right with page numbers and next/prev
+- Search/Filters: Top-left, inline with table header
+
+**Order Cards** (Alternative to table):
+- Grid: grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4
+- Card: rounded-lg, p-4, shadow-sm, border-l-4 (status indicator)
+- Structure: Header (ID + status badge), Details grid (2 columns), Action buttons
+
+**Status Badges**:
+- Pill shape: rounded-full, px-3, py-1, text-xs, font-medium
+- States: Pending, In Transit, Delivered, Cancelled
+- Icons: 12px leading icon
+
+**Action Buttons**:
+- Primary: h-10, px-4, rounded-lg, font-medium, text-sm
+- Secondary: h-10, px-4, rounded-lg, border, font-medium
+- Icon-only: w-10, h-10, rounded-lg, centered icon
+- Group: flex gap-2
+
+### Driver Interface Components
+
+**Map Container**:
+- Full-width, height: 40vh to 50vh on mobile, 60vh on tablet
+- Rounded-b-2xl (if top of screen) or rounded-xl (if embedded)
+- Uses Mapbox GL JS or Google Maps API
+- Controls: Zoom, center, layer toggle overlays
+
+**Pickup List**:
+- Scrollable container: max-h-[50vh], overflow-y-auto
+- Card-based: rounded-xl, p-4, mb-3, shadow-sm
+- Expandable: Tap to show full details
+- Structure: Address (bold), time window, package count, distance, expand icon
+- Reorderable: Drag handles for route optimization
+
+**Route Header**:
+- Sticky: sticky top-0
+- Contains: Total stops, estimated time, total distance, optimize button
+- Height: h-20, px-6
+- Metrics displayed horizontally with dividers
+
+**Delivery Action Sheet** (Bottom sheet):
+- Slides up from bottom
+- Contains: Photo capture, signature pad, delivery notes, confirm/problem buttons
+- Rounded-t-3xl, shadow-2xl
+- Height: Auto-adjusts to content
+
+**Quick Stats Bar** (Driver):
+- Fixed top or bottom bar
+- Shows: Deliveries today, pending pickups, completed
+- Icon + number pairs, evenly spaced
+
+### Modal/Overlay Patterns
+- Modal: max-w-2xl, rounded-2xl, p-6 to p-8, centered
+- Side panel: w-96, slide-in from right, shadow-2xl
+- Toast notifications: Fixed top-right, rounded-lg, slide-in animation
+
+### Forms
+- Input height: h-11 to h-12
 - Border-radius: rounded-lg
-- Border: Subtle, thin border (border)
-- Focus state: Prominent border emphasis (focus:ring-4, focus:ring-opacity-20)
-- Padding: px-4 py-3
-- Font-size: text-base
-- Placeholder: Subtle, low-contrast text
-- Label: Above input, text-sm font-medium, mb-2
+- Label: text-sm, font-medium, mb-2
+- Focus: ring-4, ring-opacity-10
+- Select dropdowns: Custom styled with chevron icon
+- Date/time pickers: Native inputs styled consistently
 
-**Primary Button** (Sign In):
-- Full-width: w-full
-- Height: h-12 to h-14
-- Border-radius: rounded-lg
-- Font-weight: font-semibold
-- Text-size: text-base
-- Apple's signature gradient effect
-- No shadow - flat design
-- Active state: Subtle scale transform (active:scale-[0.98])
+## Page Structures
 
-**Secondary Links**:
-- "Forgot Apple ID or password?"
-- "Don't have an Apple ID? Create yours now"
-- Text-size: text-sm
-- Positioned below button with mt-6
-- Centered alignment: text-center
-
-**Divider** (Optional):
-- Horizontal line with "or" text
-- Subtle, thin stroke
-- Margin: my-6
-
-### Interaction Patterns
-
-**Input Focus**:
-- Clear visual feedback with ring effect
-- Smooth transition (transition-all duration-200)
-- No color change on background, just border/ring emphasis
-
-**Button Interaction**:
-- Hover: Subtle opacity change (hover:opacity-90)
-- Active: Scale down slightly (active:scale-[0.98])
-- Disabled: Reduced opacity (opacity-50 cursor-not-allowed)
-
-**Form Validation**:
-- Error state: Subtle border emphasis (not red background)
-- Helper text below input: text-xs mt-1
-- Success state: Minimal visual change
-
-### Page Structure
-
+### Admin Dashboard Layout
 ```
-[Centered Container - max-w-md]
-  ├─ Apple Logo (top-center, mb-8)
-  ├─ Heading "Sign in to continue" (text-4xl, font-bold, mb-2)
-  ├─ Subheading (text-base, mb-8, subtle)
-  ├─ Form Container (rounded-2xl, p-8)
-  │   ├─ Email/Apple ID Input (mb-6)
-  │   ├─ Password Input (mb-6)
-  │   ├─ Sign In Button (w-full, h-12)
-  │   ├─ Forgot Password Link (mt-6, text-center)
-  │   └─ Create Account Link (mt-2, text-center)
-  └─ Footer text (mt-8, text-xs, text-center)
+[Top Nav - h-16, sticky]
+[Sidebar - w-64, fixed] | [Main Content - flex-1, p-6]
+                          ├─ Page Header (title + actions)
+                          ├─ Stats Grid (4 cards)
+                          ├─ Filters Bar
+                          └─ Data Table / Order Cards
 ```
 
-### Accessibility
-- Semantic HTML: Use `<form>`, `<input>`, `<label>`, `<button>`
-- Label association: Explicit `for` and `id` attributes
-- Keyboard navigation: Proper tab order
-- ARIA labels where appropriate
-- Focus visible states for all interactive elements
+### Driver Mobile Layout
+```
+[Route Header - sticky top]
+[Map View - 40vh]
+[Pickup List - scrollable]
+  ├─ Next Stop Card (highlighted)
+  ├─ Upcoming Stops
+  └─ Completed (collapsed)
+[Action Button - sticky bottom]
+```
 
-### Animations
-**Minimal Motion**:
-- Input transitions: 150ms ease
-- Button transforms: 100ms ease
-- No page load animations
-- No decorative animations
+## Navigation Patterns
+- **Admin**: Persistent sidebar (desktop), hamburger menu (mobile)
+- **Driver**: Bottom tab bar (Map, List, History, Profile) on mobile
+- **Breadcrumbs**: Show on detail pages (Orders > #12345 > Details)
+
+## Data Visualization
+- **Charts**: Use Chart.js via CDN for analytics
+- **Progress bars**: Rounded-full, h-2, relative width
+- **Mini sparklines**: In stat cards for trend indication
+
+## Accessibility
+- ARIA labels on all interactive elements
+- Keyboard shortcuts for common actions (documented in help)
+- High contrast ratios for all text
+- Focus indicators: 2px solid outline with offset
+- Screen reader announcements for status changes
+
+## Icons
+**Heroicons** (via CDN, outline style for nav/actions, solid for status):
+- Navigation: home, truck, package, chart-bar, cog
+- Actions: pencil, trash, eye, map-pin, check-circle
+- Status: clock, arrow-path, check-badge, x-circle
+- Size: 20px (w-5 h-5) for UI, 24px (w-6 h-6) for emphasized areas
 
 ## Images
-**No images required** - Apple sign-up screens are purely typographic and form-focused with only the Apple logo as a graphic element.
+**No hero image required** - This is a productivity application focused on data and functionality. 
+
+**Operational Images**:
+- Package photos: In delivery cards, rounded-lg, aspect-video or square
+- Proof of delivery: Modal view, max-w-full, rounded-lg
+- Driver avatars: Circle, w-10 h-10 in listings, w-16 h-16 in profiles
+- Empty states: Simple illustrations (use via CDN from undraw.co)
+
+## Responsive Behavior
+- **Desktop (lg:)**: Full sidebar, multi-column layouts, expanded cards
+- **Tablet (md:)**: Collapsible sidebar, 2-column grids, compact spacing
+- **Mobile (base)**: Single column, bottom navigation, full-width cards, larger touch targets (min-h-12)
+
+## Animations
+**Minimal, purposeful motion**:
+- Transitions: 150ms ease for hover states
+- Slide-in drawers: 200ms ease-out
+- Loading states: Subtle pulse on skeleton screens
+- No decorative animations
