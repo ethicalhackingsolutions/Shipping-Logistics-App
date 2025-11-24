@@ -106,6 +106,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Employees (Drivers)
+  app.get("/api/employees", async (req, res) => {
+    const users = await storage.getUsers();
+    const employees = users.filter((u) => u.role === "driver").map((u) => ({
+      id: u.id,
+      username: u.username,
+      role: u.role,
+    }));
+    res.json({ success: true, data: employees });
+  });
+
+  app.post("/api/employees", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      if (!username || !password) {
+        return res.status(400).json({ success: false, message: "Username and password required" });
+      }
+      
+      // Check if username already exists
+      const existing = await storage.getUserByUsername(username);
+      if (existing) {
+        return res.status(400).json({ success: false, message: "Username already exists" });
+      }
+
+      const employee = await storage.createUser({ username, password });
+      res.json({
+        success: true,
+        data: {
+          id: employee.id,
+          username: employee.username,
+          role: employee.role,
+        },
+      });
+    } catch (error) {
+      res.status(400).json({ success: false, message: "Failed to create employee" });
+    }
+  });
+
+  app.delete("/api/employees/:id", async (req, res) => {
+    const success = await storage.deleteUser(req.params.id);
+    res.json({ success });
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

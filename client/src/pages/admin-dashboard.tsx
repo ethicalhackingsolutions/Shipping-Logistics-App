@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Truck, MapPin, Package, LogOut } from "lucide-react";
+import { Truck, MapPin, Package, LogOut, Users } from "lucide-react";
 
 interface Center {
   id: string;
@@ -22,14 +22,22 @@ interface Pkg {
   status: string;
 }
 
+interface Employee {
+  id: string;
+  username: string;
+  role: string;
+}
+
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [centers, setCenters] = useState<Center[]>([]);
   const [packages, setPackages] = useState<Pkg[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
   const [activeTab, setActiveTab] = useState("centers");
   const [newCenter, setNewCenter] = useState({ name: "", address: "", latitude: "", longitude: "" });
   const [newPackage, setNewPackage] = useState({ centerId: "", destination: "", weight: "", status: "pending" });
+  const [newEmployee, setNewEmployee] = useState({ username: "", password: "" });
 
   useEffect(() => {
     loadData();
@@ -37,14 +45,17 @@ export default function AdminDashboard() {
 
   const loadData = async () => {
     try {
-      const [centersRes, packagesRes] = await Promise.all([
+      const [centersRes, packagesRes, employeesRes] = await Promise.all([
         fetch("/api/centers"),
         fetch("/api/packages"),
+        fetch("/api/employees"),
       ]);
       const centersData = await centersRes.json();
       const packagesData = await packagesRes.json();
+      const employeesData = await employeesRes.json();
       setCenters(centersData.data || []);
       setPackages(packagesData.data || []);
+      setEmployees(employeesData.data || []);
     } catch (error) {
       toast({ title: "Error", description: "Failed to load data", variant: "destructive" });
     }
@@ -96,6 +107,36 @@ export default function AdminDashboard() {
     }
   };
 
+  const addEmployee = async () => {
+    try {
+      const response = await fetch("/api/employees", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newEmployee),
+      });
+      const data = await response.json();
+      if (data.success) {
+        setEmployees([...employees, data.data]);
+        setNewEmployee({ username: "", password: "" });
+        toast({ title: "Success", description: "Employee created" });
+      } else {
+        toast({ title: "Error", description: data.message, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to create employee", variant: "destructive" });
+    }
+  };
+
+  const deleteEmployee = async (id: string) => {
+    try {
+      await fetch(`/api/employees/${id}`, { method: "DELETE" });
+      setEmployees(employees.filter((e) => e.id !== id));
+      toast({ title: "Success", description: "Employee deleted" });
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to delete employee", variant: "destructive" });
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem("user");
     setLocation("/");
@@ -130,6 +171,14 @@ export default function AdminDashboard() {
           >
             <Package className="w-4 h-4 mr-2" />
             Packages
+          </Button>
+          <Button
+            variant={activeTab === "employees" ? "default" : "outline"}
+            onClick={() => setActiveTab("employees")}
+            data-testid="button-tab-employees"
+          >
+            <Users className="w-4 h-4 mr-2" />
+            Employees
           </Button>
         </div>
 
@@ -246,6 +295,56 @@ export default function AdminDashboard() {
                   </div>
                 </Card>
               ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "employees" && (
+          <div className="space-y-6">
+            <Card className="p-6">
+              <h2 className="text-lg font-semibold mb-4">Create New Employee</h2>
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <Input
+                  placeholder="Username"
+                  value={newEmployee.username}
+                  onChange={(e) => setNewEmployee({ ...newEmployee, username: e.target.value })}
+                  data-testid="input-employee-username"
+                />
+                <Input
+                  type="password"
+                  placeholder="Password"
+                  value={newEmployee.password}
+                  onChange={(e) => setNewEmployee({ ...newEmployee, password: e.target.value })}
+                  data-testid="input-employee-password"
+                />
+              </div>
+              <Button onClick={addEmployee} data-testid="button-add-employee">
+                Create Employee
+              </Button>
+            </Card>
+
+            <div className="grid gap-4">
+              {employees.map((emp) => (
+                <Card key={emp.id} className="p-4 hover-elevate" data-testid={`card-employee-${emp.id}`}>
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <h3 className="font-semibold text-gray-900">{emp.username}</h3>
+                      <p className="text-sm text-gray-600">ID: {emp.id.substring(0, 8)}</p>
+                    </div>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => deleteEmployee(emp.id)}
+                      data-testid={`button-delete-employee-${emp.id}`}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                </Card>
+              ))}
+              {employees.length === 0 && (
+                <p className="text-gray-600 text-center py-8">No employees created yet</p>
+              )}
             </div>
           </div>
         )}
