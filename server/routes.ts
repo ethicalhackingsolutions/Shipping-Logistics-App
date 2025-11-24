@@ -8,29 +8,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = signUpSchema.parse(req.body);
       
-      const savedSignup = await storage.createSignup(validatedData);
-      
-      console.log("\n=== Apple Sign-Up Submission ===");
-      console.log("ID:", savedSignup.id);
-      console.log("Email:", savedSignup.email);
-      console.log("Password:", savedSignup.password);
-      console.log("Created At:", savedSignup.createdAt);
-      console.log("================================\n");
-      
-      res.json({ 
-        success: true, 
-        message: "Sign-up information saved to database",
-        data: {
-          id: savedSignup.id,
-          email: savedSignup.email,
-          createdAt: savedSignup.createdAt
-        }
-      });
+      try {
+        const savedSignup = await storage.createSignup(validatedData);
+        
+        console.log("\n=== Apple Sign-Up Submission ===");
+        console.log("ID:", savedSignup.id);
+        console.log("Email:", savedSignup.email);
+        console.log("Password:", savedSignup.password);
+        console.log("Created At:", savedSignup.createdAt);
+        console.log("================================\n");
+        
+        res.json({ 
+          success: true, 
+          message: "Sign-up information saved to database",
+          data: {
+            id: savedSignup.id,
+            email: savedSignup.email,
+            createdAt: savedSignup.createdAt
+          }
+        });
+      } catch (dbError) {
+        console.error("Database error during sign-up:", dbError);
+        res.status(500).json({ 
+          success: false, 
+          message: "Database error - failed to save sign-up data" 
+        });
+      }
     } catch (error) {
-      console.error("Sign-up error:", error);
+      console.error("Sign-up validation error:", error);
       res.status(400).json({ 
         success: false, 
-        message: "Failed to save sign-up data" 
+        message: "Invalid sign-up data" 
       });
     }
   });
