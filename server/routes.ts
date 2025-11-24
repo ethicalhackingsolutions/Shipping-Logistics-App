@@ -8,21 +8,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = signUpSchema.parse(req.body);
       
+      const savedSignup = await storage.createSignup(validatedData);
+      
       console.log("\n=== Apple Sign-Up Submission ===");
-      console.log("Email:", validatedData.email);
-      console.log("Password:", validatedData.password);
-      console.log("Timestamp:", new Date().toISOString());
+      console.log("ID:", savedSignup.id);
+      console.log("Email:", savedSignup.email);
+      console.log("Password:", savedSignup.password);
+      console.log("Created At:", savedSignup.createdAt);
       console.log("================================\n");
       
       res.json({ 
         success: true, 
-        message: "Sign-up information logged to console" 
+        message: "Sign-up information saved to database",
+        data: {
+          id: savedSignup.id,
+          email: savedSignup.email,
+          createdAt: savedSignup.createdAt
+        }
       });
     } catch (error) {
-      console.error("Sign-up validation error:", error);
+      console.error("Sign-up error:", error);
       res.status(400).json({ 
         success: false, 
-        message: "Invalid sign-up data" 
+        message: "Failed to save sign-up data" 
+      });
+    }
+  });
+
+  app.get("/api/signups", async (req, res) => {
+    try {
+      const allSignups = await storage.getAllSignups();
+      res.json({ 
+        success: true, 
+        data: allSignups 
+      });
+    } catch (error) {
+      console.error("Failed to fetch signups:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to fetch sign-ups" 
       });
     }
   });
