@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Login from "@/pages/login";
 import AdminDashboard from "@/pages/admin-dashboard";
 import DriverDashboard from "@/pages/driver-dashboard";
+import ClientPortal from "@/pages/client-portal";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -14,6 +15,7 @@ function Router() {
       <Route path="/" component={Login} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/driver" component={DriverDashboard} />
+      <Route path="/client-portal" component={ClientPortal} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -19,6 +19,7 @@ export interface IStorage {
   updatePackage(id: string, pkg: Partial<InsertPackage>): Promise<Package | undefined>;
   assignPackageToDriver(packageId: string, driverId: string): Promise<Package | undefined>;
   confirmDelivery(packageId: string, photoData: string): Promise<Package | undefined>;
+  getPackageByCode(packageCode: string): Promise<Package | undefined>;
   getOrders(): Promise<Order[]>;
   getOrder(id: string): Promise<Order | undefined>;
   createOrder(order: InsertOrder): Promise<Order>;
@@ -107,13 +108,15 @@ export class MemStorage implements IStorage {
     return this.packages.get(id);
   }
 
-  async createPackage(pkg: InsertPackage): Promise<Package> {
+  async createPackage(pkg: InsertPackage & { packageCode: string }): Promise<Package> {
     const id = randomUUID();
     const newPackage: Package = {
       ...pkg,
       id,
       status: pkg.status || "pending",
       assignedDriverId: pkg.assignedDriverId || null,
+      deliveryPhoto: pkg.deliveryPhoto || null,
+      deliveryConfirmed: pkg.deliveryConfirmed || null,
       createdAt: new Date(),
     };
     this.packages.set(id, newPackage);
@@ -145,6 +148,10 @@ export class MemStorage implements IStorage {
     pkg.deliveryConfirmed = new Date();
     this.packages.set(packageId, pkg);
     return pkg;
+  }
+
+  async getPackageByCode(packageCode: string): Promise<Package | undefined> {
+    return Array.from(this.packages.values()).find((p) => p.packageCode === packageCode);
   }
 
   async getOrders(): Promise<Order[]> {

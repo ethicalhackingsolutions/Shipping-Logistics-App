@@ -21,6 +21,7 @@ export const distributionCenters = pgTable("distribution_centers", {
 
 export const packages = pgTable("packages", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  packageCode: text("package_code").notNull().unique(), // SL-[Center name]-[5 digits]
   centerId: varchar("center_id").notNull(),
   destination: text("destination").notNull(),
   destinationLat: numeric("destination_lat").notNull(),
@@ -78,5 +79,9 @@ export type DistributionCenter = typeof distributionCenters.$inferSelect;
 export type InsertCenter = z.infer<typeof insertCenterSchema>;
 export type Package = typeof packages.$inferSelect;
 export type InsertPackage = z.infer<typeof insertPackageSchema>;
+
+export interface PackageWithCode extends Package {
+  packageCode: string;
+}
 export type Order = typeof orders.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;

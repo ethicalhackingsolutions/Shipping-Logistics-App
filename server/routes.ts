@@ -73,7 +73,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/packages", async (req, res) => {
     try {
       const data = insertPackageSchema.parse(req.body);
-      const pkg = await storage.createPackage(data);
+      
+      // Generate package code: SL-[Center name]-[5 random digits]
+      const center = await storage.getCenter(data.centerId);
+      if (!center) {
+        return res.status(400).json({ success: false, message: "Center not found" });
+      }
+      
+      const randomDigits = Math.floor(10000 + Math.random() * 90000);
+      const centerName = center.name.replace(/\s+/g, "").substring(0, 10).toUpperCase();
+      const packageCode = `SL-${centerName}-${randomDigits}`;
+      
+      const pkg = await storage.createPackage({ ...data, packageCode });
       res.json({ success: true, data: pkg });
     } catch (error: any) {
       console.error("Package validation error:", error);
@@ -163,6 +174,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true, data: pkg });
     } catch (error) {
       res.status(400).json({ success: false, message: "Failed to confirm delivery" });
+    }
+  });
+
+  // Client Portal - Get Package by Code
+  app.get("/api/packages/code/:packageCode", async (req, res) => {
+    try {
+      const pkg = await storage.getPackageByCode(req.params.packageCode);
+      if (!pkg) {
+        return res.status(404).json({ success: false, message: "Package not found" });
+      }
+      res.json({ success: true, data: pkg });
+    } catch (error) {
+      res.status(400).json({ success: false, message: "Failed to retrieve package" });
     }
   });
 
