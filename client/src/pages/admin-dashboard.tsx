@@ -16,6 +16,7 @@ interface Center {
 
 interface Pkg {
   id: string;
+  packageCode: string;
   centerId: string;
   destination: string;
   weight: string;
@@ -308,7 +309,7 @@ export default function AdminDashboard() {
                 <Card key={pkg.id} className="p-4 hover-elevate" data-testid={`card-package-${pkg.id}`}>
                   <div className="flex justify-between items-start">
                     <div>
-                      <h3 className="font-semibold text-gray-900">Package {pkg.id.substring(0, 8)}</h3>
+                      <h3 className="font-semibold text-gray-900">{pkg.packageCode}</h3>
                       <p className="text-sm text-gray-600">To: {pkg.destination}</p>
                       <p className="text-sm text-gray-600">Weight: {pkg.weight} lbs</p>
                       <span className={`inline-block mt-2 px-2 py-1 rounded text-xs font-medium ${
