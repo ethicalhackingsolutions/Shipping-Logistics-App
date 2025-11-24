@@ -36,7 +36,7 @@ export default function AdminDashboard() {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [activeTab, setActiveTab] = useState("centers");
   const [newCenter, setNewCenter] = useState({ name: "", address: "", latitude: "", longitude: "" });
-  const [newPackage, setNewPackage] = useState({ centerId: "", destination: "", weight: "", status: "pending" });
+  const [newPackage, setNewPackage] = useState({ centerId: "", destination: "", destinationLat: "", destinationLng: "", weight: "", status: "pending" });
   const [newEmployee, setNewEmployee] = useState({ username: "", password: "" });
 
   useEffect(() => {
@@ -84,13 +84,22 @@ export default function AdminDashboard() {
       const response = await fetch("/api/packages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...newPackage, destinationLat: 0, destinationLng: 0 }),
+        body: JSON.stringify({
+          centerId: newPackage.centerId,
+          destination: newPackage.destination,
+          destinationLat: parseFloat(newPackage.destinationLat) || 0,
+          destinationLng: parseFloat(newPackage.destinationLng) || 0,
+          weight: parseFloat(newPackage.weight) || 0,
+          status: newPackage.status,
+        }),
       });
       const data = await response.json();
       if (data.success) {
         setPackages([...packages, data.data]);
-        setNewPackage({ centerId: "", destination: "", weight: "", status: "pending" });
+        setNewPackage({ centerId: "", destination: "", destinationLat: "", destinationLng: "", weight: "", status: "pending" });
         toast({ title: "Success", description: "Package added" });
+      } else {
+        toast({ title: "Error", description: data.message || "Failed to add package", variant: "destructive" });
       }
     } catch (error) {
       toast({ title: "Error", description: "Failed to add package", variant: "destructive" });
@@ -259,13 +268,31 @@ export default function AdminDashboard() {
                   ))}
                 </select>
                 <Input
-                  placeholder="Destination"
+                  placeholder="Destination Address"
                   value={newPackage.destination}
                   onChange={(e) => setNewPackage({ ...newPackage, destination: e.target.value })}
                   data-testid="input-package-destination"
                 />
                 <Input
+                  type="number"
+                  placeholder="Destination Latitude"
+                  step="0.0001"
+                  value={newPackage.destinationLat}
+                  onChange={(e) => setNewPackage({ ...newPackage, destinationLat: e.target.value })}
+                  data-testid="input-package-destination-lat"
+                />
+                <Input
+                  type="number"
+                  placeholder="Destination Longitude"
+                  step="0.0001"
+                  value={newPackage.destinationLng}
+                  onChange={(e) => setNewPackage({ ...newPackage, destinationLng: e.target.value })}
+                  data-testid="input-package-destination-lng"
+                />
+                <Input
+                  type="number"
                   placeholder="Weight (lbs)"
+                  step="0.1"
                   value={newPackage.weight}
                   onChange={(e) => setNewPackage({ ...newPackage, weight: e.target.value })}
                   data-testid="input-package-weight"
