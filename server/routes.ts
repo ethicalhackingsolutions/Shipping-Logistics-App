@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertCenterSchema, insertPackageSchema, insertOrderSchema } from "@shared/schema";
+import { insertUserSchema, insertCenterSchema, insertPackageSchema, insertOrderSchema, insertTransferSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication
@@ -187,6 +187,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true, data: pkg });
     } catch (error) {
       res.status(400).json({ success: false, message: "Failed to retrieve package" });
+    }
+  });
+
+  // Transfers
+  app.get("/api/transfers", async (req, res) => {
+    const transfers = await storage.getTransfers();
+    res.json({ success: true, data: transfers });
+  });
+
+  app.post("/api/transfers", async (req, res) => {
+    try {
+      const data = insertTransferSchema.parse(req.body);
+      const transfer = await storage.createTransfer(data);
+      res.json({ success: true, data: transfer });
+    } catch (error: any) {
+      console.error("Transfer validation error:", error);
+      res.status(400).json({ success: false, message: "Invalid data", error: error.message });
+    }
+  });
+
+  app.patch("/api/transfers/:id", async (req, res) => {
+    try {
+      const updated = await storage.updateTransfer(req.params.id, req.body);
+      if (!updated) return res.status(404).json({ success: false });
+      res.json({ success: true, data: updated });
+    } catch (error) {
+      res.status(400).json({ success: false });
     }
   });
 

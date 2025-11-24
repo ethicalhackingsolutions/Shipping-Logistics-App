@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type DistributionCenter, type InsertCenter, type Package, type InsertPackage, type Order, type InsertOrder } from "@shared/schema";
+import { type User, type InsertUser, type DistributionCenter, type InsertCenter, type Package, type InsertPackage, type Order, type InsertOrder, type Transfer, type InsertTransfer } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -23,6 +23,10 @@ export interface IStorage {
   getOrders(): Promise<Order[]>;
   getOrder(id: string): Promise<Order | undefined>;
   createOrder(order: InsertOrder): Promise<Order>;
+  getTransfers(): Promise<Transfer[]>;
+  getTransfersByPackage(packageId: string): Promise<Transfer[]>;
+  createTransfer(transfer: InsertTransfer): Promise<Transfer>;
+  updateTransfer(id: string, transfer: Partial<InsertTransfer>): Promise<Transfer | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -30,12 +34,14 @@ export class MemStorage implements IStorage {
   private centers: Map<string, DistributionCenter>;
   private packages: Map<string, Package>;
   private orders: Map<string, Order>;
+  private transfers: Map<string, Transfer>;
 
   constructor() {
     this.users = new Map();
     this.centers = new Map();
     this.packages = new Map();
     this.orders = new Map();
+    this.transfers = new Map();
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -173,6 +179,35 @@ export class MemStorage implements IStorage {
     };
     this.orders.set(id, newOrder);
     return newOrder;
+  }
+
+  async getTransfers(): Promise<Transfer[]> {
+    return Array.from(this.transfers.values());
+  }
+
+  async getTransfersByPackage(packageId: string): Promise<Transfer[]> {
+    return Array.from(this.transfers.values()).filter((t) => t.packageId === packageId);
+  }
+
+  async createTransfer(transfer: InsertTransfer): Promise<Transfer> {
+    const id = randomUUID();
+    const newTransfer: Transfer = {
+      ...transfer,
+      id,
+      status: transfer.status || "pending",
+      createdAt: new Date(),
+      completedAt: transfer.completedAt || null,
+    };
+    this.transfers.set(id, newTransfer);
+    return newTransfer;
+  }
+
+  async updateTransfer(id: string, transfer: Partial<InsertTransfer>): Promise<Transfer | undefined> {
+    const existing = this.transfers.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...transfer };
+    this.transfers.set(id, updated);
+    return updated;
   }
 }
 
