@@ -38,8 +38,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const data = insertCenterSchema.parse(req.body);
       const center = await storage.createCenter(data);
       res.json({ success: true, data: center });
-    } catch (error) {
-      res.status(400).json({ success: false, message: "Invalid data" });
+    } catch (error: any) {
+      console.error("Center validation error:", error);
+      res.status(400).json({ success: false, message: "Invalid data", error: error.message });
     }
   });
 
@@ -74,8 +75,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const data = insertPackageSchema.parse(req.body);
       const pkg = await storage.createPackage(data);
       res.json({ success: true, data: pkg });
-    } catch (error) {
-      res.status(400).json({ success: false, message: "Invalid data" });
+    } catch (error: any) {
+      console.error("Package validation error:", error);
+      res.status(400).json({ success: false, message: "Invalid data", error: error.message });
     }
   });
 

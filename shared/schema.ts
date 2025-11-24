@@ -47,11 +47,22 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export const insertCenterSchema = createInsertSchema(distributionCenters).omit({
   id: true,
   createdAt: true,
+}).extend({
+  latitude: z.union([z.string(), z.number()]).transform((val) => String(val)),
+  longitude: z.union([z.string(), z.number()]).transform((val) => String(val)),
 });
 
 export const insertPackageSchema = createInsertSchema(packages).omit({
   id: true,
   createdAt: true,
+}).extend({
+  centerId: z.string(),
+  destination: z.string(),
+  destinationLat: z.union([z.string(), z.number()]).transform((val) => String(val)),
+  destinationLng: z.union([z.string(), z.number()]).transform((val) => String(val)),
+  weight: z.union([z.string(), z.number()]).transform((val) => String(val)),
+  status: z.string().default("pending"),
+  assignedDriverId: z.string().optional().nullable(),
 });
 
 export const insertOrderSchema = createInsertSchema(orders).omit({
